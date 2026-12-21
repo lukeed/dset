@@ -56,6 +56,25 @@ merges('should return `b` when either non-object', () => {
 	assert.equal(output, { b: 2 });
 });
 
+merges('should replace non-plain values instead of merging them', () => {
+	let input = { a: new Date(0) };
+	dset(input, 'a', new Date(1000));
+	assert.is(input.a.getTime(), 1000);
+
+	assert.is(merge(/x/g, /y/i).source, 'y');
+	assert.equal([...merge(new Map([[1, 1]]), new Map([[2, 2]]))], [[2, 2]]);
+
+	let toDate = { a: { x: 1 } };
+	dset(toDate, 'a', new Date(5));
+	assert.instance(toDate.a, Date);
+	assert.is(toDate.a.getTime(), 5);
+
+	let fromDate = { a: new Date(0) };
+	dset(fromDate, 'a', { x: 1 });
+	assert.equal(fromDate.a, { x: 1 });
+	assert.not.instance(fromDate.a, Date);
+});
+
 merges('should merge objects together :: simple', () => {
 	let input =  { foo: 123 };
 	let output = merge(input, { bar: 456 });
