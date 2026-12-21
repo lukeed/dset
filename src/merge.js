@@ -1,5 +1,10 @@
 export function merge(a, b, k) {
 	if (typeof a === 'object' && typeof b === 'object')  {
+		var aTag = Object.prototype.toString.call(a);
+		var bTag = Object.prototype.toString.call(b);
+		if ((aTag !== '[object Object]' && aTag !== '[object Array]') || (bTag !== '[object Object]' && bTag !== '[object Array]')) {
+			return b;
+		}
 		if (Array.isArray(a) && Array.isArray(b)) {
 			for (k=0; k < b.length; k++) {
 				a[k] = merge(a[k], b[k]);
