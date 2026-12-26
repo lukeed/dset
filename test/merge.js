@@ -121,6 +121,15 @@ merges('should merge arrays together :: nested', () => {
 	assert.equal(input, output);
 });
 
+merges('should skip blocked keys without dropping the rest', () => {
+	let input = { a: 1, nested: {} };
+	let output = merge(input, JSON.parse('{"__proto__":{"polluted":1},"keep":2,"nested":{"constructor":{"x":1},"ok":3}}'));
+	assert.is(output, input);
+	assert.equal(input, { a: 1, keep: 2, nested: { ok: 3 } });
+	assert.is(({}).polluted, undefined);
+	assert.is(Object.getPrototypeOf(input), Object.prototype);
+});
+
 merges.run();
 
 // ---
